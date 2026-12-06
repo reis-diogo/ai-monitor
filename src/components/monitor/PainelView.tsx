@@ -116,7 +116,7 @@ export function PainelView() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] min-w-0 flex-col gap-5 px-4 py-6 md:px-8">
+    <div className="flex w-full min-w-0 flex-col gap-5 px-4 py-6 md:px-8">
       <header className="flex items-center gap-3">
         <div className="flex flex-col gap-0.5">
           <h1 className="m-0 text-[22px] font-semibold tracking-tight uppercase">
