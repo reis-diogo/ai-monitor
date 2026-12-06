@@ -26,10 +26,9 @@ import { resolveAuthorName } from "@/lib/normalize-author";
 import { getPresetRange, isWithinRange, type DatePreset } from "@/lib/date-range";
 
 const RELATIVE_TIME_TICK_MS = 30_000;
-const STATUS_SYNC_INTERVAL_MS = 120_000;
 const PROVIDER_STORAGE_KEY = "getnow:ai-provider";
 const AUTO_ANALYZE_STATUS = "para desenvolver";
-const PR_MONITOR_INTERVAL_MS = 30_000;
+const INITIAL_PR_CHECK_DELAY_MS = 5_000;
 const CLICKUP_ID_REGEX = /CLICKUP-\d+/i;
 const QA_STATUS = "em qa";
 // Status que o gate do revisor controla: o monitor de PR nao pode arrastar o card
@@ -278,8 +277,9 @@ function useMonitorState() {
   }, []);
 
   const [syncingStatuses, setSyncingStatuses] = useState(false);
+  const [refreshCount, setRefreshCount] = useState(0);
 
-  // Unico ponto de sincronizacao manual da tela. Alem dos status do ClickUp,
+  // Nada na tela atualiza sozinho: so a carga inicial e este botao buscam dado novo. Alem dos status do ClickUp,
   // recarrega os pareceres — a ingestao local nasce fora do navegador e nao
   // atualiza nada sozinha.
   const syncClickupStatuses = useCallback(async () => {
@@ -298,6 +298,7 @@ function useMonitorState() {
         fetchProjects(),
         fetchPendingPullRequests(),
       ]);
+      setRefreshCount((count) => count + 1);
     } finally {
       setSyncingStatuses(false);
     }
@@ -314,27 +315,6 @@ function useMonitorState() {
     fetchProjects,
     fetchPendingPullRequests,
   ]);
-
-  // O ClickUp muda por fora e a ingestao local nasce fora do navegador: sem um ciclo
-  // proprio a tela envelhece sem ninguem perceber. A trava e local ao intervalo para
-  // uma rodada lenta nao empilhar a seguinte em cima dela.
-  useEffect(() => {
-    let running = false;
-
-    const interval = setInterval(async () => {
-      // Aba escondida nao precisa de dado fresco, e cada ciclo custa banda no
-      // Supabase. Quem volta para a aba dispara o ciclo seguinte de qualquer forma.
-      if (running || document.hidden) return;
-      running = true;
-      try {
-        await syncClickupStatuses();
-      } finally {
-        running = false;
-      }
-    }, STATUS_SYNC_INTERVAL_MS);
-
-    return () => clearInterval(interval);
-  }, [syncClickupStatuses]);
 
   const dwellMap = useMemo(
     () => new Map(statusDwell.map((row) => [row.taskId, row])),
@@ -453,7 +433,6 @@ function useMonitorState() {
 
   useEffect(() => {
     let cancelled = false;
-    let timeoutId: ReturnType<typeof setTimeout>;
     const processedPrKeys = new Set<string>();
 
     function startEntry(description: string, metric?: string): string {
@@ -539,17 +518,14 @@ function useMonitorState() {
         console.warn("Falha ao buscar PRs abertos para monitoramento:", err);
       }
 
-      if (!cancelled) {
-        timeoutId = setTimeout(tick, PR_MONITOR_INTERVAL_MS);
-      }
     }
 
-    timeoutId = setTimeout(tick, PR_MONITOR_INTERVAL_MS);
+    const timeoutId = setTimeout(tick, refreshCount === 0 ? INITIAL_PR_CHECK_DELAY_MS : 0);
     return () => {
       cancelled = true;
       clearTimeout(timeoutId);
     };
-  }, []);
+  }, [refreshCount]);
 
   const pendingDevelopmentCount = useMemo(
     () =>
@@ -753,6 +729,7 @@ function useMonitorState() {
     syncingStatuses,
     setSyncingStatuses,
     syncClickupStatuses,
+    refreshCount,
     dwellMap,
     allCommits,
     knownLocations,
