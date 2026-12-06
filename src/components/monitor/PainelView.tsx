@@ -7,6 +7,7 @@ import { AtividadeFeed } from "@/components/monitor/AtividadeFeed";
 import { CardDetailModal } from "@/components/monitor/CardDetailModal";
 import { CardsTable } from "@/components/monitor/CardsTable";
 import { ConfigView } from "@/components/monitor/ConfigView";
+import { Icon } from "@/components/monitor/Icon";
 import { NewCardForm } from "@/components/monitor/NewCardForm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -56,8 +57,11 @@ export function PainelView() {
     clickupTasks,
     fetchClickupTasks,
     updateClickupTaskStatus,
+    syncClickupStatuses,
+    syncingStatuses,
+    refreshCount,
   } = useMonitor();
-  const starts = useCardStarts();
+  const starts = useCardStarts(refreshCount);
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -125,8 +129,21 @@ export function PainelView() {
         </div>
         <button
           type="button"
+          onClick={syncClickupStatuses}
+          disabled={syncingStatuses}
+          className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-60"
+        >
+          <Icon
+            name="refresh"
+            size={16}
+            className={syncingStatuses ? "animate-spin" : undefined}
+          />
+          {syncingStatuses ? "Atualizando…" : "Atualizar"}
+        </button>
+        <button
+          type="button"
           onClick={() => setNewOpen(true)}
-          className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
         >
           + Novo card
         </button>
@@ -186,7 +203,7 @@ export function PainelView() {
         </TabsContent>
 
         <TabsContent value="produtividade">
-          <AtividadeFeed project={project} />
+          <AtividadeFeed project={project} refreshKey={refreshCount} />
         </TabsContent>
 
         <TabsContent value="config">

@@ -2,9 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const POLL_MS = 15000;
-
-export function useCardStarts(): Record<string, string> {
+export function useCardStarts(refreshKey = 0): Record<string, string> {
   const [starts, setStarts] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -20,12 +18,10 @@ export function useCardStarts(): Record<string, string> {
     }
 
     load();
-    const interval = setInterval(load, POLL_MS);
     return () => {
       cancelled = true;
-      clearInterval(interval);
     };
-  }, []);
+  }, [refreshKey]);
 
   return starts;
 }
