@@ -74,10 +74,7 @@ export function PainelView() {
   );
   const cards = useMemo(
     () =>
-      (project
-        ? allCards.filter((card) => card.project === project)
-        : allCards
-      ).sort((a, b) => (b.elapsedMs ?? Infinity) - (a.elapsedMs ?? Infinity)),
+      project ? allCards.filter((card) => card.project === project) : allCards,
     [allCards, project],
   );
 
