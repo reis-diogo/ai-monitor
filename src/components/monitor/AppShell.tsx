@@ -119,9 +119,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="flex h-9 items-center gap-3 px-1 text-[15px] font-bold"
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Icon name="monitoring" size={16} />
+              <Icon name="auto_awesome" size={16} />
             </span>
-            <span className={LABEL}>getnow</span>
+            <span className={`uppercase ${LABEL}`}>AI-MONITOR</span>
           </Link>
           <Suspense>
             <Sidebar />
