@@ -62,6 +62,7 @@ export function PainelView() {
   const pathname = usePathname();
   const params = useSearchParams();
   const [detail, setDetail] = useState<MonitorCard | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
 
   const project = params.get("projeto");
@@ -175,7 +176,13 @@ export function PainelView() {
         </TabsList>
 
         <TabsContent value="cards">
-          <CardsTable cards={cards} onOpen={setDetail} />
+          <CardsTable
+            cards={cards}
+            onOpen={(card) => {
+              setDetail(card);
+              setDetailOpen(true);
+            }}
+          />
         </TabsContent>
 
         <TabsContent value="produtividade">
@@ -192,13 +199,14 @@ export function PainelView() {
       <CardDetailModal
         key={detail?.id ?? "none"}
         card={detail}
+        open={detailOpen}
         description={
           activityItems.find((item) => item.id === detail?.id)?.content ?? ""
         }
-        onClose={() => setDetail(null)}
+        onClose={() => setDetailOpen(false)}
         onDecided={updateClickupTaskStatus}
         onDeleted={() => {
-          setDetail(null);
+          setDetailOpen(false);
           fetchClickupTasks();
         }}
       />

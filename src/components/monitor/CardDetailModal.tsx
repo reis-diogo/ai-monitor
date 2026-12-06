@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "sonner";
 import { Icon } from "@/components/monitor/Icon";
 import { ARCHITECT_QUEUE_STATUS } from "@/lib/architect-apply";
@@ -35,12 +36,14 @@ function shorten(text: string): string {
 
 export function CardDetailModal({
   card,
+  open,
   description,
   onClose,
   onDecided,
   onDeleted,
 }: {
   card: MonitorCard | null;
+  open?: boolean;
   description: string;
   onClose: () => void;
   onDecided: (id: string, status: string) => void;
@@ -413,17 +416,6 @@ export function CardDetailModal({
     setTimeout(() => setDevState("idle"), 2500);
   }
 
-  useEffect(() => {
-    if (!card) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      event.stopImmediatePropagation();
-      onClose();
-    }
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [card, onClose]);
-
   const status = (decided ?? card?.status ?? "").toLowerCase();
   const awaitingDecision = status === VALIDATE_STATUS;
   const headline =
@@ -434,36 +426,24 @@ export function CardDetailModal({
   const inQa = status === "em qa";
 
   return (
-    <AnimatePresence>
-      {card && (
-        <motion.div
-          key="card-detail"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          onClick={onClose}
-        >
-          <motion.div
-            role="dialog"
-            aria-label={card.title}
-            className="flex max-h-[85vh] w-[min(720px,100%)] flex-col gap-4 overflow-y-auto rounded-2xl border border-line-input bg-card p-6 shadow-[0_24px_64px_var(--shadow-pop)]"
-            initial={{ opacity: 0, y: 12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: [0.45, 0.05, 0.35, 1] }}
-            onClick={(event) => event.stopPropagation()}
-          >
+    <Sheet open={open ?? card !== null} onOpenChange={(next) => !next && onClose()}>
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        aria-label={card?.title}
+        className="w-full gap-4 overflow-y-auto bg-card p-6 data-[side=right]:sm:max-w-[680px]"
+      >
+        {card && (
+          <>
             <div className="flex items-start justify-between gap-4">
               <div className="flex min-w-0 flex-col gap-1.5">
                 <span className="text-sm font-bold text-link">
                   {card.customId}
                 </span>
                 <div className="flex items-start gap-2">
-                  <h2 className="m-0 text-lg font-semibold leading-snug">
+                  <SheetTitle className="m-0 text-lg font-semibold leading-snug">
                     {card.title}
-                  </h2>
+                  </SheetTitle>
                   <button
                     type="button"
                     onClick={copyTitle}
@@ -1037,9 +1017,9 @@ export function CardDetailModal({
                   ? "Não foi possível apagar (só o admin apaga)"
                   : "Apagar card"}
             </button>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 }
