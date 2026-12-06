@@ -21,14 +21,6 @@ const SKILL_OPTIONS: {
   needsToken: boolean;
 }[] = [
   {
-    value: "architect",
-    label: "arquiteto",
-    command: "/refinar-arquiteto",
-    headline: "refinar arquitetura direto do terminal",
-    blurb: "lista os projetos com fila, pergunta qual você quer e executa o crivo do arquiteto.",
-    needsToken: true,
-  },
-  {
     value: "review",
     label: "revisor",
     command: "/revisar-entrega",
@@ -49,7 +41,7 @@ const SKILL_OPTIONS: {
 ];
 
 export function SkillPromptModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [skill, setSkill] = useState<SkillKind>("architect");
+  const [skill, setSkill] = useState<SkillKind>("review");
   const [prompt, setPrompt] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [error, setError] = useState<string | null>(null);

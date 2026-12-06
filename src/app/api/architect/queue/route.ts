@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchListTasks } from "@/lib/clickup";
 import { resolveSkillToken } from "@/lib/skill-tokens-store";
-import { ARCHITECT_QUEUE_STATUS } from "@/lib/architect-apply";
 import { REVIEW_QUEUE_STATUS } from "@/lib/review-apply";
 
 function bearerToken(request: NextRequest): string {
@@ -22,8 +21,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "CLICKUP_LIST_ID não configurado." }, { status: 500 });
   }
 
-  const kind = request.nextUrl.searchParams.get("kind") === "review" ? "review" : "architect";
-  const queueStatus = kind === "review" ? REVIEW_QUEUE_STATUS : ARCHITECT_QUEUE_STATUS;
+  const kind = "review";
+  const queueStatus = REVIEW_QUEUE_STATUS;
 
   try {
     const tasks = await fetchListTasks(listId);

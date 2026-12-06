@@ -1,4 +1,4 @@
-export type SkillKind = "architect" | "review" | "pr";
+export type SkillKind = "review" | "pr";
 
 export type ApiSkillKind = Exclude<SkillKind, "pr">;
 
@@ -15,20 +15,6 @@ type SkillSpec = {
 };
 
 const SKILLS: Record<ApiSkillKind, SkillSpec> = {
-  architect: {
-    name: "refinar-arquiteto",
-    title: "Refinar arquiteto",
-    queueQuery: "",
-    describe: (queueStatus) =>
-      `Lista os projetos com cards aguardando refinamento de arquitetura no monitor e roda o crivo do arquiteto Salesforce no escolhido. Use quando o usuário pedir para refinar arquitetura, pegar a fila do arquiteto ou analisar cards em "${queueStatus}".`,
-    promptOwner: "do arquiteto",
-    verb: "analisar",
-    jobsNote:
-      "O servidor monta a lista de cards e busca título e descrição atualizados no ClickUp — não mande `cards` no corpo.",
-    jobsHint: "",
-    executionNotes:
-      "Ele começa mandando rodar `sf org list` e perguntar qual org usar — respeite isso: pergunte e aguarde antes de ler qualquer metadado.",
-  },
   review: {
     name: "revisar-entrega",
     title: "Revisar entrega",
