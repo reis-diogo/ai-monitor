@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  applyArchitectResult,
   applyPoResearchResult,
   applyPoResult,
   applyRevisionResult,
@@ -12,7 +11,6 @@ import { markLocalJobReceived, resolveLocalJob } from "@/lib/local-jobs-store";
 import { clearProgress } from "@/lib/progress-store";
 import { readJsonBody } from "@/lib/read-json-body";
 import { fetchListTasks, fetchTeamMemberIdsByEmail } from "@/lib/clickup";
-import type { ArchitectResultInput } from "@/lib/architect-apply";
 import type { ClickUpTaskActivity } from "@/lib/types";
 
 function clampScore(value: unknown): number | null {
@@ -67,9 +65,7 @@ export async function POST(request: NextRequest) {
   const kind =
     job.kind === "po" || job.kind === "po_pesquisa" || job.kind === "revisao"
       ? job.kind
-      : body?.kind === "review"
-        ? "review"
-        : "architect";
+      : "review";
   if (kind !== job.kind) {
     // O lote do dev cai aqui: ele nao devolve parecer nenhum, so progresso.
     const detail =
@@ -289,54 +285,5 @@ export async function POST(request: NextRequest) {
       const message = error instanceof Error ? error.message : "Erro ao registrar a revisão.";
       return NextResponse.json({ error: message }, { status: 502 });
     }
-  }
-
-  const architecture = clampScore(body?.architecture);
-  if (architecture === null) {
-    return NextResponse.json(
-      { error: "Campo 'architecture' deve ser um inteiro de 0 a 10." },
-      { status: 400 }
-    );
-  }
-
-  const reasoning = typeof body?.reasoning === "string" ? body.reasoning.trim() : "";
-  if (!reasoning) {
-    return NextResponse.json({ error: "Campo 'reasoning' é obrigatório." }, { status: 400 });
-  }
-
-  const result: ArchitectResultInput = {
-    architecture,
-    reasoning,
-    nativeSolution: typeof body?.nativeSolution === "string" ? body.nativeSolution : "",
-    usesCustom: body?.usesCustom === true,
-    customJustification:
-      typeof body?.customJustification === "string" ? body.customJustification : "",
-    ambiguities: strings(body?.ambiguities),
-    assumptions: strings(body?.assumptions),
-    metadataFindings: strings(body?.metadataFindings),
-    docReferences: docRefs(body?.docReferences),
-    devPrompt: typeof body?.devPrompt === "string" ? body.devPrompt : "",
-  };
-
-  try {
-    const applied = await applyArchitectResult({
-      provider: job.provider,
-      activityId,
-      result,
-      authorClickupId,
-      existing: base,
-    });
-
-    await markLocalJobReceived(job.id, activityId);
-    await clearProgress(activityId);
-
-    return NextResponse.json({
-      ok: true,
-      appliedStatus: applied.appliedStatus,
-      statusError: applied.statusError,
-    });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro ao registrar o parecer.";
-    return NextResponse.json({ error: message }, { status: 502 });
   }
 }

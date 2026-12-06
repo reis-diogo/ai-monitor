@@ -6,7 +6,6 @@ import {
 } from "@/lib/skill-tokens-store";
 import { getCurrentUserEmail, isAllowedUser } from "@/lib/require-allowed-user";
 import { buildSkillInstallPrompt, skillName, type ApiSkillKind } from "@/lib/ai/skill-prompt";
-import { ARCHITECT_QUEUE_STATUS } from "@/lib/architect-apply";
 import { REVIEW_QUEUE_STATUS } from "@/lib/review-apply";
 
 export async function GET() {
@@ -30,7 +29,7 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json().catch(() => null);
-  const skill: ApiSkillKind = body?.skill === "review" ? "review" : "architect";
+  const skill: ApiSkillKind = "review";
   const label =
     typeof body?.label === "string" && body.label.trim()
       ? body.label.trim()
@@ -51,7 +50,7 @@ export async function POST(request: NextRequest) {
         apiBase,
         token,
         skill,
-        queueStatus: skill === "review" ? REVIEW_QUEUE_STATUS : ARCHITECT_QUEUE_STATUS,
+        queueStatus: REVIEW_QUEUE_STATUS,
       }),
     });
   } catch (error) {

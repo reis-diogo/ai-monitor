@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createLocalJob, type LocalJobKind } from "@/lib/local-jobs-store";
 import {
-  buildLocalArchitectPrompt,
   buildLocalDevPrompt,
   buildLocalPoPrompt,
   buildLocalReviewPrompt,
@@ -11,14 +10,12 @@ import {
 } from "@/lib/ai/local-prompt";
 import { getPromptContent } from "@/lib/prompts-store";
 import {
-  ARCHITECT_RESEARCH_PROMPT_KEY,
   ARCHITECT_STRUCTURE_PROMPT_KEY,
   REVIEW_PROMPT_KEY,
 } from "@/lib/ai/schema";
 import { getCachedAnalysis } from "@/lib/analysis-cache";
 import { fetchListTasks, fetchTaskContent } from "@/lib/clickup";
 import { resolveSkillToken } from "@/lib/skill-tokens-store";
-import { ARCHITECT_QUEUE_STATUS } from "@/lib/architect-apply";
 import { REVIEW_QUEUE_STATUS } from "@/lib/review-apply";
 import { canDecideArchitecture } from "@/lib/architect-access";
 import { getCurrentUserEmail, isAllowedUser } from "@/lib/require-allowed-user";
@@ -54,8 +51,8 @@ function bearerToken(request: NextRequest): string {
   return (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
 }
 
-function queueStatusFor(kind: LocalJobKind): string {
-  return kind === "review" ? REVIEW_QUEUE_STATUS : ARCHITECT_QUEUE_STATUS;
+function queueStatusFor(): string {
+  return REVIEW_QUEUE_STATUS;
 }
 
 // A skill manda so o nome do projeto: quem sabe quais cards estao na fila e o
@@ -93,7 +90,7 @@ export async function POST(request: NextRequest) {
     body?.kind === "po" ||
     body?.kind === "revisao"
       ? body.kind
-      : "architect";
+      : "review";
   const observation = typeof body?.observation === "string" ? body.observation.trim() : "";
   const projectAuthors: string[] = Array.isArray(body?.projectAuthors)
     ? body.projectAuthors.filter((name: unknown): name is string => typeof name === "string")
@@ -103,7 +100,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Informe o projeto." }, { status: 400 });
   }
 
-  const queueStatus = queueStatusFor(kind);
+  const queueStatus = queueStatusFor();
   if (kind === "po" || kind === "revisao") cards = cards.slice(0, 1);
 
   if (kind === "revisao") {
@@ -203,7 +200,7 @@ export async function POST(request: NextRequest) {
         token,
         progressUrl,
       });
-    } else if (kind === "review") {
+    } else {
       // O revisor precisa da especificacao, nao da descricao do card: ele confere
       // a org contra o devPrompt que o arquiteto gerou.
       const reviewCards: ReviewPromptCard[] = [];
@@ -229,15 +226,6 @@ export async function POST(request: NextRequest) {
         ingestUrl,
         progressUrl,
         systemPrompt: await getPromptContent(REVIEW_PROMPT_KEY),
-      });
-    } else {
-      prompt = buildLocalArchitectPrompt({
-        project,
-        cards: freshCards,
-        token,
-        ingestUrl,
-        progressUrl,
-        systemPrompt: await getPromptContent(ARCHITECT_RESEARCH_PROMPT_KEY),
       });
     }
 
