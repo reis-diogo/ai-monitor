@@ -197,7 +197,7 @@ export function CardsTable({
                   {card.title}
                 </TableCell>
                 <TableCell>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-xs font-medium uppercase">
                     <span className="size-1.5 rounded-full bg-primary" />
                     {card.project}
                   </span>
