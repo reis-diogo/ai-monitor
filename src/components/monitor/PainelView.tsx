@@ -16,7 +16,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   buildCards,
   isDoneStatus,
@@ -26,7 +25,6 @@ import { normalizeLocation } from "@/lib/normalize-location";
 import { useCardStarts } from "@/lib/use-card-starts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const TABS = ["cards", "config"];
 
 function Stat({
   label,
@@ -80,8 +78,7 @@ export function PainelView() {
   const [prodOpen, setProdOpen] = useState(false);
 
   const project = params.get("projeto");
-  const requested = params.get("aba");
-  const tab = requested && TABS.includes(requested) ? requested : "cards";
+  const configOpen = params.get("aba") === "config";
 
   const allCards = useMemo(
     () => buildCards(activityItems, dwellMap, nowTick, starts),
@@ -116,10 +113,10 @@ export function PainelView() {
     ).length;
   }, [clickupTasks, nowTick, project, projectNames]);
 
-  function changeTab(value: string | number | null) {
+  function setConfigOpen(open: boolean) {
     const next = new URLSearchParams(params.toString());
-    if (!value || value === "cards") next.delete("aba");
-    else next.set("aba", String(value));
+    if (open) next.set("aba", "config");
+    else next.delete("aba");
     const query = next.toString();
     router.replace(query ? `${pathname}?${query}` : pathname);
   }
@@ -167,7 +164,7 @@ export function PainelView() {
         </button>
       </header>
 
-      {tab === "cards" && (
+      {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat
             loading={loading}
@@ -195,34 +192,25 @@ export function PainelView() {
             hint="últimos 7 dias"
           />
         </div>
-      )}
+      }
 
-      <Tabs value={tab} onValueChange={changeTab}>
-        <TabsList>
-          <TabsTrigger value="cards" className="px-3">
-            Cards
-          </TabsTrigger>
-          <TabsTrigger value="config" className="px-3">
-            Configurações
-          </TabsTrigger>
-        </TabsList>
+      <CardsTable
+        cards={cards}
+        onOpen={(card) => {
+          setDetail(card);
+          setDetailOpen(true);
+        }}
+      />
 
-        <TabsContent value="cards">
-          <CardsTable
-            cards={cards}
-            onOpen={(card) => {
-              setDetail(card);
-              setDetailOpen(true);
-            }}
-          />
-        </TabsContent>
-
-        <TabsContent value="config">
-          <div className="rounded-xl border border-border bg-card p-5 md:p-7">
-            <ConfigView />
-          </div>
-        </TabsContent>
-      </Tabs>
+      <Sheet open={configOpen} onOpenChange={setConfigOpen}>
+        <SheetContent
+          side="bottom"
+          className="max-h-[88vh] w-full gap-4 overflow-y-auto bg-background p-6"
+        >
+          <SheetTitle className="sr-only">Configurações</SheetTitle>
+          {configOpen && <ConfigView />}
+        </SheetContent>
+      </Sheet>
 
       <Sheet open={prodOpen} onOpenChange={setProdOpen}>
         <SheetContent
