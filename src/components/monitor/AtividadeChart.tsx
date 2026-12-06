@@ -14,7 +14,6 @@ import {
   ChartLegend,
   ChartLegendContent,
   ChartTooltip,
-  ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
 import {
@@ -53,7 +52,7 @@ function dayKey(date: Date): string {
   return date.toLocaleDateString("sv-SE", { timeZone: TZ });
 }
 
-function label(key: string): string {
+function dayLabel(key: string): string {
   return new Date(`${key}T12:00:00`).toLocaleDateString("pt-BR", {
     day: "numeric",
     month: "short",
@@ -84,7 +83,7 @@ export function AtividadeChart({
       const row: Record<string, string | number> = { date };
       people.forEach((person, index) => {
         const day = person.byDay[date];
-        row[`p${index}`] = day ? day.created + day.moved + day.commented : 0;
+        row[`p${index}`] = day?.moved ?? 0;
       });
       return row;
     });
@@ -96,9 +95,7 @@ export function AtividadeChart({
       <CardHeader className="flex items-center gap-2 space-y-0 border-b py-5 sm:flex-row">
         <div className="grid flex-1 gap-1">
           <CardTitle>Atividade por pessoa</CardTitle>
-          <CardDescription>
-            Criações, movimentações e comentários por dia
-          </CardDescription>
+          <CardDescription>Cards movidos de status por dia</CardDescription>
         </div>
         <Select
           value={days}
@@ -163,16 +160,57 @@ export function AtividadeChart({
               axisLine={false}
               tickMargin={8}
               minTickGap={32}
-              tickFormatter={label}
+              tickFormatter={dayLabel}
             />
             <ChartTooltip
               cursor={false}
-              content={
-                <ChartTooltipContent
-                  labelFormatter={(value) => label(String(value))}
-                  indicator="dot"
-                />
-              }
+              content={({ active, label }) => {
+                if (!active || typeof label !== "string") return null;
+                const rows = people
+                  .map((person, index) => ({
+                    person,
+                    index,
+                    projects: Object.entries(
+                      person.movedByDayProject[label] ?? {},
+                    ).sort((a, b) => b[1] - a[1]),
+                  }))
+                  .filter((row) => row.projects.length);
+                return (
+                  <div className="grid min-w-[220px] gap-2 rounded-lg border border-border/50 bg-background px-3 py-2 text-xs shadow-xl">
+                    <b className="text-sm">{dayLabel(label)}</b>
+                    {!rows.length && (
+                      <span className="text-muted-foreground">
+                        Sem atividade
+                      </span>
+                    )}
+                    {rows.map(({ person, index, projects }) => (
+                      <div key={person.name} className="grid gap-0.5">
+                        <div className="flex items-center gap-2 font-medium">
+                          <span
+                            className="size-2.5 shrink-0 rounded-[2px]"
+                            style={{ background: personColor(index) }}
+                          />
+                          {person.name}
+                          <span className="ml-auto tabular-nums">
+                            {projects.reduce((sum, [, n]) => sum + n, 0)}
+                          </span>
+                        </div>
+                        {projects.map(([project, count]) => (
+                          <div
+                            key={project}
+                            className="flex items-center gap-2 pl-[18px] text-muted-foreground"
+                          >
+                            <span className="uppercase">{project}</span>
+                            <span className="ml-auto tabular-nums">
+                              {count}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                );
+              }}
             />
             {people.map((person, index) => (
               <Area

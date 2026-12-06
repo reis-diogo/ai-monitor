@@ -159,6 +159,7 @@ export type PersonSummary = {
   total: number;
   byProject: Record<string, number>;
   byDay: Record<string, { created: number; moved: number; commented: number }>;
+  movedByDayProject: Record<string, Record<string, number>>;
   timeline: {
     at: string;
     kind: ActivityKind;
@@ -221,6 +222,7 @@ export async function fetchProductivity(params: {
         total: 0,
         byProject: {},
         byDay: {},
+        movedByDayProject: {},
         timeline: [],
       } satisfies PersonSummary);
     people.set(row.actor_name, person);
@@ -231,8 +233,12 @@ export async function fetchProductivity(params: {
     person.total += 1;
     const day = (person.byDay[dayKey(row.occurred_at)] ??= { created: 0, moved: 0, commented: 0 });
     if (row.kind === "created") day.created += 1;
-    else if (row.kind === "status") day.moved += 1;
     else if (row.kind === "comment") day.commented += 1;
+    else if (row.kind === "status") {
+      day.moved += 1;
+      const projects = (person.movedByDayProject[dayKey(row.occurred_at)] ??= {});
+      projects[row.project_name] = (projects[row.project_name] ?? 0) + 1;
+    }
     person.byProject[row.project_name] = (person.byProject[row.project_name] ?? 0) + 1;
     if (person.timeline.length < TIMELINE_LIMIT) {
       person.timeline.push({
