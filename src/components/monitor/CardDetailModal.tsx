@@ -431,7 +431,7 @@ export function CardDetailModal({
         side="right"
         showCloseButton={false}
         aria-label={card?.title}
-        className="w-full gap-4 overflow-y-auto bg-card p-6 data-[side=right]:sm:max-w-[680px]"
+        className="w-full gap-4 overflow-y-auto bg-card p-6 data-[side=right]:sm:max-w-[900px]"
       >
         {card && (
           <>
