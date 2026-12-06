@@ -240,7 +240,7 @@ export async function fetchProductivity(params: {
       projects[row.project_name] = (projects[row.project_name] ?? 0) + 1;
     }
     person.byProject[row.project_name] = (person.byProject[row.project_name] ?? 0) + 1;
-    if (person.timeline.length < TIMELINE_LIMIT) {
+    if (row.kind === "status" && person.timeline.length < TIMELINE_LIMIT) {
       person.timeline.push({
         at: row.occurred_at,
         kind: row.kind,
