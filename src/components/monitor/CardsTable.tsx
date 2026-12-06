@@ -235,8 +235,8 @@ export function CardsTable({
                   <span
                     className={
                       stale
-                        ? "rounded-full bg-danger/10 px-2 py-0.5 text-xs font-medium text-danger"
-                        : "text-xs text-muted-foreground"
+                        ? "rounded-full bg-danger/10 px-2 py-0.5 font-mono text-xs font-medium text-danger"
+                        : "font-mono text-xs text-muted-foreground"
                     }
                   >
                     {card.elapsedMs === null
