@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import { useMonitor } from "@/components/Dashboard";
 import { Icon } from "@/components/monitor/Icon";
+import { Toaster } from "@/components/ui/sonner";
 import { buildCards } from "@/lib/monitor/model";
 
 function itemClass(active: boolean) {
@@ -110,6 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
         <div className="flex min-w-0 flex-1">{children}</div>
+        <Toaster position="bottom-right" />
       </div>
     </div>
   );
