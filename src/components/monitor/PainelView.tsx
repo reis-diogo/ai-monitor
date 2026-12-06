@@ -3,18 +3,12 @@
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMonitor } from "@/components/Dashboard";
-import { AtividadeFeed } from "@/components/monitor/AtividadeFeed";
+import { ProdutividadeGrafico } from "@/components/monitor/ProdutividadeGrafico";
 import { CardDetailModal } from "@/components/monitor/CardDetailModal";
 import { CardsTable } from "@/components/monitor/CardsTable";
 import { ConfigView } from "@/components/monitor/ConfigView";
 import { NewCardForm } from "@/components/monitor/NewCardForm";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   buildCards,
   isDoneStatus,
@@ -216,15 +210,9 @@ export function PainelView() {
           side="bottom"
           className="max-h-[88vh] w-full gap-4 overflow-y-auto bg-background p-6"
         >
-          <SheetHeader className="p-0">
-            <SheetTitle>Produtividade</SheetTitle>
-            <SheetDescription>
-              O que cada pessoa fez nos cards
-              {project ? ` de ${project.toUpperCase()}` : ""}.
-            </SheetDescription>
-          </SheetHeader>
+          <SheetTitle className="sr-only">Produtividade</SheetTitle>
           {prodOpen && (
-            <AtividadeFeed project={project} refreshKey={refreshCount} />
+            <ProdutividadeGrafico project={project} refreshKey={refreshCount} />
           )}
         </SheetContent>
       </Sheet>
