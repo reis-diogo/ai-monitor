@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "sonner";
-import { Icon } from "@/components/monitor/Icon";
 import {
   APPROVED_STATUS,
   REFINE_STATUS,
@@ -12,6 +11,7 @@ import {
 } from "@/lib/architect-gate";
 import type { ArchitectPayload } from "@/lib/types";
 import { stageOf, type MonitorCard } from "@/lib/monitor/model";
+import { Check, Code, Copy, ExternalLink, LoaderCircle, Paperclip, Plus, SquarePen, Trash2, TriangleAlert, User, X } from "lucide-react";
 
 const SUMMARY_LIMIT = 140;
 
@@ -413,10 +413,7 @@ export function CardDetailModal({
                     title="Copiar título"
                     className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    <Icon
-                      name={titleCopied ? "check" : "content_copy"}
-                      size={14}
-                    />
+                    {titleCopied ? <Check size={14} /> : <Copy size={14} />}
                   </button>
                 </div>
               </div>
@@ -427,7 +424,7 @@ export function CardDetailModal({
                 title="Fechar (Esc)"
                 className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line-input text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
               >
-                <Icon name="close" size={18} />
+                <X size={18} />
               </button>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -441,7 +438,7 @@ export function CardDetailModal({
                 {decided ?? card.status}
               </span>
               <span className="flex items-center gap-1">
-                <Icon name="person" size={14} />
+                <User size={14} />
                 {card.owner}
               </span>
             </div>
@@ -455,7 +452,7 @@ export function CardDetailModal({
                   onClick={copy}
                   className="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-input bg-card px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
                 >
-                  <Icon name={copied ? "check" : "content_copy"} size={14} />
+                  {copied ? <Check size={14} /> : <Copy size={14} />}
                   {copied ? "Copiado" : "Copiar"}
                 </button>
               </div>
@@ -470,7 +467,7 @@ export function CardDetailModal({
                     key={item.id}
                     className="flex items-center gap-2 text-xs text-text-soft"
                   >
-                    <Icon name="attach_file" size={14} />
+                    <Paperclip size={14} />
                     <span className="min-w-0 truncate">{item.title}</span>
                   </span>
                 ))}
@@ -483,19 +480,7 @@ export function CardDetailModal({
                 disabled={promptState === "loading"}
                 className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
               >
-                <Icon
-                  name={
-                    promptState === "copied"
-                      ? "check"
-                      : promptState === "loading"
-                        ? "progress_activity"
-                        : "code"
-                  }
-                  size={16}
-                  className={
-                    promptState === "loading" ? "animate-spin" : undefined
-                  }
-                />
+                {promptState === "copied" ? <Check size={16} /> : promptState === "loading" ? <LoaderCircle size={16} className="animate-spin" /> : <Code size={16} />}
                 {promptState === "copied"
                   ? "Prompt copiado"
                   : promptState === "error"
@@ -518,19 +503,7 @@ export function CardDetailModal({
                       disabled={devState === "loading"}
                       className="flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
                     >
-                      <Icon
-                        name={
-                          devState === "copied"
-                            ? "check"
-                            : devState === "loading"
-                              ? "progress_activity"
-                              : "code"
-                        }
-                        size={14}
-                        className={
-                          devState === "loading" ? "animate-spin" : undefined
-                        }
-                      />
+                      {devState === "copied" ? <Check size={14} /> : devState === "loading" ? <LoaderCircle size={14} className="animate-spin" /> : <Code size={14} />}
                       {devState === "copied"
                         ? "Prompt copiado"
                         : devState === "error"
@@ -543,7 +516,7 @@ export function CardDetailModal({
                     onClick={copy}
                     className="flex h-8 items-center gap-1.5 rounded-lg border border-line-input bg-card px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
                   >
-                    <Icon name={copied ? "check" : "content_copy"} size={14} />
+                    {copied ? <Check size={14} /> : <Copy size={14} />}
                     {copied ? "Copiado" : "Copiar"}
                   </button>
                 </div>
@@ -635,7 +608,7 @@ export function CardDetailModal({
                             : "border-line-input text-muted-foreground hover:border-ok hover:text-ok"
                         }`}
                       >
-                        <Icon name="check" size={16} />
+                        <Check size={16} />
                         Aprovar
                       </button>
                       <button
@@ -653,7 +626,7 @@ export function CardDetailModal({
                             : "border-line-input text-muted-foreground hover:border-primary hover:text-primary"
                         }`}
                       >
-                        <Icon name="edit_note" size={16} />
+                        <SquarePen size={16} />
                         Revisão
                       </button>
                       <button
@@ -669,7 +642,7 @@ export function CardDetailModal({
                             : "border-line-input text-muted-foreground hover:border-destructive hover:text-destructive"
                         }`}
                       >
-                        <Icon name="close" size={16} />
+                        <X size={16} />
                         Reprovar
                       </button>
                     </div>
@@ -733,11 +706,8 @@ export function CardDetailModal({
                           >
                             {(decisionState === "saving" ||
                               reviseState === "loading") && (
-                              <Icon
-                                name="progress_activity"
-                                size={16}
-                                className="animate-spin"
-                              />
+                              <LoaderCircle size={16}
+                                className="animate-spin" />
                             )}
                             {choice === "approve"
                               ? "Confirmar aprovação"
@@ -761,11 +731,7 @@ export function CardDetailModal({
                 disabled={qaState === "saving"}
                 className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
               >
-                <Icon
-                  name={qaState === "saving" ? "progress_activity" : "check"}
-                  size={16}
-                  className={qaState === "saving" ? "animate-spin" : undefined}
-                />
+                {qaState === "saving" ? <LoaderCircle size={16} className="animate-spin" /> : <Check size={16} />}
                 {qaState === "error"
                   ? "Falhou, tente de novo"
                   : status === "bug"
@@ -792,7 +758,7 @@ export function CardDetailModal({
                         : "border-line-input text-muted-foreground hover:border-ok hover:text-ok"
                     }`}
                   >
-                    <Icon name="check" size={16} />
+                    <Check size={16} />
                     Deploy UAT
                   </button>
                   <button
@@ -808,7 +774,7 @@ export function CardDetailModal({
                         : "border-line-input text-muted-foreground hover:border-destructive hover:text-destructive"
                     }`}
                   >
-                    <Icon name="warning" size={16} />
+                    <TriangleAlert size={16} />
                     Bug
                   </button>
                 </div>
@@ -863,12 +829,12 @@ export function CardDetailModal({
                             aria-label="Remover print"
                             className="flex size-7 items-center justify-center rounded-md border border-line-input text-muted-foreground hover:border-destructive hover:text-destructive"
                           >
-                            <Icon name="close" size={14} />
+                            <X size={14} />
                           </button>
                         </div>
                       ) : (
                         <label className="flex h-8 w-fit cursor-pointer items-center gap-1.5 rounded-lg border border-line-input px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-foreground">
-                          <Icon name="add" size={14} />
+                          <Plus size={14} />
                           Anexar print
                           <input
                             type="file"
@@ -896,11 +862,8 @@ export function CardDetailModal({
                         className="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
                       >
                         {qaResultState === "saving" && (
-                          <Icon
-                            name="progress_activity"
-                            size={16}
-                            className="animate-spin"
-                          />
+                          <LoaderCircle size={16}
+                            className="animate-spin" />
                         )}
                         {qaChoice === "bug"
                           ? "Confirmar bug"
@@ -917,7 +880,7 @@ export function CardDetailModal({
               rel="noreferrer"
               className="flex h-10 items-center justify-center gap-2 rounded-[10px] border border-line-input text-sm font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
             >
-              <Icon name="open_in_new" size={16} />
+              <ExternalLink size={16} />
               Abrir no ClickUp
             </a>
             <button
@@ -937,15 +900,7 @@ export function CardDetailModal({
                   : "border-line-input text-muted-foreground hover:border-destructive hover:text-destructive"
               }`}
             >
-              <Icon
-                name={
-                  deleteStep === "deleting" ? "progress_activity" : "delete"
-                }
-                size={16}
-                className={
-                  deleteStep === "deleting" ? "animate-spin" : undefined
-                }
-              />
+              {deleteStep === "deleting" ? <LoaderCircle size={16} className="animate-spin" /> : <Trash2 size={16} />}
               {deleteStep === "confirm"
                 ? "Clique de novo para apagar no ClickUp"
                 : deleteStep === "error"

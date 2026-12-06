@@ -7,7 +7,6 @@ import { AtividadeFeed } from "@/components/monitor/AtividadeFeed";
 import { CardDetailModal } from "@/components/monitor/CardDetailModal";
 import { CardsTable } from "@/components/monitor/CardsTable";
 import { ConfigView } from "@/components/monitor/ConfigView";
-import { Icon } from "@/components/monitor/Icon";
 import { NewCardForm } from "@/components/monitor/NewCardForm";
 import {
   Sheet,
@@ -23,6 +22,7 @@ import {
 } from "@/lib/monitor/model";
 import { normalizeLocation } from "@/lib/normalize-location";
 import { useCardStarts } from "@/lib/use-card-starts";
+import { Activity, RefreshCw } from "lucide-react";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -139,7 +139,7 @@ export function PainelView() {
           onClick={() => setProdOpen(true)}
           className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:bg-muted"
         >
-          <Icon name="monitoring" size={16} />
+          <Activity size={16} />
           Produtividade
         </button>
         <button
@@ -148,8 +148,7 @@ export function PainelView() {
           disabled={syncingStatuses}
           className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-60"
         >
-          <Icon
-            name="refresh"
+          <RefreshCw
             size={16}
             className={syncingStatuses ? "animate-spin" : undefined}
           />
