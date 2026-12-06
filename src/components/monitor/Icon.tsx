@@ -1,4 +1,5 @@
 import {
+  Activity,
   ArrowLeft,
   Bug,
   Check,
@@ -45,6 +46,7 @@ import {
 
 const ICONS: Record<string, LucideIcon> = {
   account_box: SquareUser,
+  monitoring: Activity,
   add: Plus,
   back: ArrowLeft,
   bug: Bug,
