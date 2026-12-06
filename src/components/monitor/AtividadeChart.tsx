@@ -127,7 +127,7 @@ export function AtividadeChart({
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
         <ChartContainer
           config={config}
-          className="aspect-auto h-[250px] w-full"
+          className="aspect-auto h-[300px] w-full"
         >
           <AreaChart data={data}>
             <defs>
@@ -164,50 +164,59 @@ export function AtividadeChart({
             />
             <ChartTooltip
               cursor={false}
+              position={{ y: 0 }}
+              allowEscapeViewBox={{ x: false, y: true }}
+              wrapperStyle={{ zIndex: 50, pointerEvents: "none" }}
               content={({ active, label }) => {
                 if (!active || typeof label !== "string") return null;
                 const rows = people
-                  .map((person, index) => ({
-                    person,
-                    index,
-                    projects: Object.entries(
+                  .map((person, index) => {
+                    const merged: Record<string, number> = {};
+                    for (const [project, count] of Object.entries(
                       person.movedByDayProject[label] ?? {},
-                    ).sort((a, b) => b[1] - a[1]),
-                  }))
+                    ))
+                      merged[project.toUpperCase()] =
+                        (merged[project.toUpperCase()] ?? 0) + count;
+                    return {
+                      person,
+                      index,
+                      projects: Object.entries(merged).sort(
+                        (a, b) => b[1] - a[1],
+                      ),
+                    };
+                  })
                   .filter((row) => row.projects.length);
                 return (
-                  <div className="grid min-w-[220px] gap-2 rounded-lg border border-border/50 bg-background px-3 py-2 text-xs shadow-xl">
+                  <div className="grid gap-2 rounded-lg border border-border/50 bg-background px-3 py-2 text-xs shadow-xl">
                     <b className="text-sm">{dayLabel(label)}</b>
                     {!rows.length && (
                       <span className="text-muted-foreground">
                         Sem atividade
                       </span>
                     )}
-                    {rows.map(({ person, index, projects }) => (
-                      <div key={person.name} className="grid gap-0.5">
-                        <div className="flex items-center gap-2 font-medium">
-                          <span
-                            className="size-2.5 shrink-0 rounded-[2px]"
-                            style={{ background: personColor(index) }}
-                          />
-                          {person.name}
-                          <span className="ml-auto tabular-nums">
-                            {projects.reduce((sum, [, n]) => sum + n, 0)}
-                          </span>
-                        </div>
-                        {projects.map(([project, count]) => (
-                          <div
-                            key={project}
-                            className="flex items-center gap-2 pl-[18px] text-muted-foreground"
-                          >
-                            <span className="uppercase">{project}</span>
+                    <div
+                      className={`grid gap-x-6 gap-y-1.5 ${rows.length > 4 ? "grid-cols-2" : ""}`}
+                    >
+                      {rows.map(({ person, index, projects }) => (
+                        <div key={person.name} className="grid gap-0.5">
+                          <div className="flex items-center gap-2 font-medium">
+                            <span
+                              className="size-2.5 shrink-0 rounded-[2px]"
+                              style={{ background: personColor(index) }}
+                            />
+                            {person.name}
                             <span className="ml-auto tabular-nums">
-                              {count}
+                              {projects.reduce((sum, [, n]) => sum + n, 0)}
                             </span>
                           </div>
-                        ))}
-                      </div>
-                    ))}
+                          <div className="pl-[18px] text-muted-foreground">
+                            {projects
+                              .map(([project, count]) => `${project} ${count}`)
+                              .join(" · ")}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 );
               }}
