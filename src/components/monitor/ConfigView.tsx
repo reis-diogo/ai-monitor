@@ -213,7 +213,7 @@ function IntegrationsTab() {
   );
 }
 
-export function ConfigView({ onClose }: { onClose: () => void }) {
+export function ConfigView({ onClose }: { onClose?: () => void }) {
   const m = useMonitor();
   const [active, setActive] = useState<TabKey>("equipe");
   const current = TABS.find((tab) => tab.key === active) ?? TABS[0];
@@ -231,15 +231,17 @@ export function ConfigView({ onClose }: { onClose: () => void }) {
           <h1 className="m-0 text-lg font-semibold">Configurações</h1>
           <span className="text-xs text-muted-foreground">{current.subtitle}</span>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Fechar configurações"
-          title="Fechar (Esc)"
-          className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-line-input text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
-        >
-          <Icon name="close" size={16} />
-        </button>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar configurações"
+            title="Fechar (Esc)"
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-line-input text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+          >
+            <Icon name="close" size={16} />
+          </button>
+        )}
       </header>
 
       <div role="tablist" className="flex gap-1.5">

@@ -1,85 +1,116 @@
 "use client";
 
+import { Suspense, useMemo } from "react";
 import Link from "next/link";
-import { useState } from "react";
-import { usePathname } from "next/navigation";
-import { motion } from "motion/react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
-import { ConfigModal } from "@/components/monitor/ConfigModal";
+import { useMonitor } from "@/components/Dashboard";
 import { Icon } from "@/components/monitor/Icon";
+import { buildCards } from "@/lib/monitor/model";
 
-const NAV = [
-  { href: "/", label: "Mapa", icon: "map" },
-];
+function itemClass(active: boolean) {
+  return `flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors ${
+    active ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+  }`;
+}
 
-function NavItem({
-  href,
-  label,
-  icon,
-  active,
-}: {
-  href: string;
-  label: string;
-  icon: string;
-  active: boolean;
-}) {
+function Sidebar() {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const { projectNames, activityItems, dwellMap, nowTick } = useMonitor();
+
+  const counts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const card of buildCards(activityItems, dwellMap, nowTick)) {
+      map.set(card.project, (map.get(card.project) ?? 0) + 1);
+    }
+    return map;
+  }, [activityItems, dwellMap, nowTick]);
+
+  const total = [...counts.values()].reduce((sum, value) => sum + value, 0);
+  const loading = activityItems.length === 0;
+  const onHome = pathname === "/";
+  const project = params.get("projeto");
+  const tab = params.get("aba") ?? "cards";
+
   return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={`relative flex h-14 w-12 shrink-0 flex-col items-center justify-center gap-[3px] rounded-lg transition-colors md:w-16 ${
-        active ? "text-primary" : "text-muted-foreground hover:text-foreground"
-      }`}
-    >
-      {active && (
-        <motion.span
-          layoutId="nav-active"
-          className="absolute inset-0 rounded-lg bg-primary/12"
-          transition={{ type: "spring", stiffness: 500, damping: 36 }}
-        />
-      )}
-      <Icon name={icon} size={22} className="relative" />
-      <span className="relative text-[10px] font-semibold tracking-[0.04em]">{label}</span>
-    </Link>
+    <>
+      <div className="flex flex-col gap-1">
+        <span className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Projetos
+        </span>
+        <Link href="/" className={itemClass(onHome && tab === "cards" && !project)}>
+          <span className="size-2 shrink-0 rounded-full bg-foreground" />
+          <span className="truncate">Todos</span>
+          <span className="ml-auto text-xs text-muted-foreground">{loading ? "—" : total}</span>
+        </Link>
+        {projectNames.map((name) => (
+          <Link
+            key={name}
+            href={`/?projeto=${encodeURIComponent(name)}`}
+            className={itemClass(onHome && tab === "cards" && project === name)}
+          >
+            <span className="size-2 shrink-0 rounded-full bg-primary" />
+            <span className="truncate">{name}</span>
+            <span className="ml-auto text-xs text-muted-foreground">{loading ? "—" : (counts.get(name) ?? 0)}</span>
+          </Link>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <span className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Geral
+        </span>
+        <Link href="/?aba=produtividade" className={itemClass(onHome && tab === "produtividade")}>
+          <Icon name="monitoring" size={18} />
+          Produtividade
+        </Link>
+        <Link href="/?aba=config" className={itemClass(onHome && tab === "config")}>
+          <Icon name="settings" size={18} />
+          Configurações
+        </Link>
+        <Link href="/mapa" className={itemClass(pathname.startsWith("/mapa"))}>
+          <Icon name="map" size={18} />
+          Mapa
+        </Link>
+      </div>
+    </>
   );
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const [configOpen, setConfigOpen] = useState(false);
-
   return (
-    <div className="flex min-h-screen flex-col gap-4 bg-background p-3 text-foreground md:flex-row md:p-4">
-      <div className="group fixed inset-y-0 left-0 z-40 w-4 transition-[width] focus-within:w-[112px] hover:w-[112px] max-md:static max-md:w-full">
-      <nav className="flex w-full shrink-0 flex-row items-center gap-0.5 overflow-x-auto rounded-[14px] border border-border bg-card px-2 py-2 md:absolute md:bottom-4 md:left-4 md:top-4 md:w-[84px] md:-translate-x-[135%] md:flex-col md:gap-1.5 md:overflow-visible md:px-0 md:py-4 md:shadow-[0_12px_32px_var(--shadow-pop)] md:transition-transform md:duration-200 md:group-focus-within:translate-x-0 md:group-hover:translate-x-0">
-        <div className="mr-1 flex size-9 shrink-0 scale-[0.82] items-center justify-center md:mb-3.5 md:mr-0 md:size-11 md:scale-100">
-          <UserButton
-            appearance={{
-              elements: { avatarBox: { width: 44, height: 44 } },
-            }}
-          />
+    <div className="flex min-h-screen bg-background text-foreground">
+      <aside className="sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col gap-6 border-r border-border bg-card px-3 py-4 md:flex">
+        <Link href="/" className="flex items-center gap-2.5 px-2 text-[15px] font-bold">
+          <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Icon name="monitoring" size={16} />
+          </span>
+          getnow
+        </Link>
+        <Suspense>
+          <Sidebar />
+        </Suspense>
+        <div className="mt-auto flex items-center gap-2.5 rounded-lg border border-border p-2">
+          <UserButton appearance={{ elements: { avatarBox: { width: 28, height: 28 } } }} />
+          <span className="text-sm text-muted-foreground">Conta</span>
         </div>
-        {NAV.map((item) => (
-          <NavItem
-            key={item.href}
-            {...item}
-            active={item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)}
-          />
-        ))}
-      </nav>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <nav className="flex items-center gap-1 border-b border-border bg-card px-3 py-2 md:hidden">
+          <Link href="/" className="rounded-lg px-2 py-1 text-sm font-semibold">
+            Painel
+          </Link>
+          <Link href="/mapa" className="rounded-lg px-2 py-1 text-sm text-muted-foreground">
+            Mapa
+          </Link>
+          <div className="ml-auto">
+            <UserButton />
+          </div>
+        </nav>
+        <div className="flex min-w-0 flex-1">{children}</div>
       </div>
-      <button
-        type="button"
-        onClick={() => setConfigOpen(true)}
-        aria-label="Configurações"
-        title="Configurações"
-        aria-haspopup="dialog"
-        className="fixed right-6 top-6 z-20 flex size-10 items-center justify-center rounded-[10px] border border-line-input bg-card text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:right-8 md:top-8"
-      >
-        <Icon name="settings" size={20} />
-      </button>
-      <ConfigModal open={configOpen} onClose={() => setConfigOpen(false)} />
-      <div className="flex min-w-0 flex-1">{children}</div>
     </div>
   );
 }
