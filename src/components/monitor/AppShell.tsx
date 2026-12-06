@@ -91,13 +91,6 @@ function Sidebar() {
           Geral
         </span>
         <Link
-          href="/?aba=produtividade"
-          className={itemClass(onHome && tab === "produtividade")}
-        >
-          <Icon name="monitoring" size={18} />
-          <span className={LABEL}>Produtividade</span>
-        </Link>
-        <Link
           href="/?aba=config"
           className={itemClass(onHome && tab === "config")}
         >

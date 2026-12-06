@@ -9,6 +9,13 @@ import { CardsTable } from "@/components/monitor/CardsTable";
 import { ConfigView } from "@/components/monitor/ConfigView";
 import { Icon } from "@/components/monitor/Icon";
 import { NewCardForm } from "@/components/monitor/NewCardForm";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   buildCards,
@@ -19,7 +26,7 @@ import { normalizeLocation } from "@/lib/normalize-location";
 import { useCardStarts } from "@/lib/use-card-starts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const TABS = ["cards", "produtividade", "config"];
+const TABS = ["cards", "config"];
 
 function Stat({
   label,
@@ -42,7 +49,9 @@ function Stat({
       >
         {loading ? "—" : value}
       </b>
-      <em className="text-xs not-italic uppercase text-muted-foreground">{hint}</em>
+      <em className="text-xs not-italic uppercase text-muted-foreground">
+        {hint}
+      </em>
     </div>
   );
 }
@@ -68,6 +77,7 @@ export function PainelView() {
   const [detail, setDetail] = useState<MonitorCard | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
+  const [prodOpen, setProdOpen] = useState(false);
 
   const project = params.get("projeto");
   const requested = params.get("aba");
@@ -129,9 +139,17 @@ export function PainelView() {
         </div>
         <button
           type="button"
+          onClick={() => setProdOpen(true)}
+          className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:bg-muted"
+        >
+          <Icon name="monitoring" size={16} />
+          Produtividade
+        </button>
+        <button
+          type="button"
           onClick={syncClickupStatuses}
           disabled={syncingStatuses}
-          className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-60"
+          className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-60"
         >
           <Icon
             name="refresh"
@@ -143,7 +161,7 @@ export function PainelView() {
         <button
           type="button"
           onClick={() => setNewOpen(true)}
-          className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          className="inline-flex h-9 items-center gap-2 rounded-lg border border-primary/30 bg-primary/15 px-3.5 text-sm font-medium text-primary transition-colors hover:bg-primary/25"
         >
           + Novo card
         </button>
@@ -184,9 +202,6 @@ export function PainelView() {
           <TabsTrigger value="cards" className="px-3">
             Cards
           </TabsTrigger>
-          <TabsTrigger value="produtividade" className="px-3">
-            Produtividade
-          </TabsTrigger>
           <TabsTrigger value="config" className="px-3">
             Configurações
           </TabsTrigger>
@@ -202,10 +217,6 @@ export function PainelView() {
           />
         </TabsContent>
 
-        <TabsContent value="produtividade">
-          <AtividadeFeed project={project} refreshKey={refreshCount} />
-        </TabsContent>
-
         <TabsContent value="config">
           <div className="rounded-xl border border-border bg-card p-5 md:p-7">
             <ConfigView />
@@ -213,6 +224,23 @@ export function PainelView() {
         </TabsContent>
       </Tabs>
 
+      <Sheet open={prodOpen} onOpenChange={setProdOpen}>
+        <SheetContent
+          side="bottom"
+          className="max-h-[88vh] w-full gap-4 overflow-y-auto bg-background p-6"
+        >
+          <SheetHeader className="p-0">
+            <SheetTitle>Produtividade</SheetTitle>
+            <SheetDescription>
+              O que cada pessoa fez nos cards
+              {project ? ` de ${project.toUpperCase()}` : ""}.
+            </SheetDescription>
+          </SheetHeader>
+          {prodOpen && (
+            <AtividadeFeed project={project} refreshKey={refreshCount} />
+          )}
+        </SheetContent>
+      </Sheet>
       <CardDetailModal
         key={detail?.id ?? "none"}
         card={detail}
