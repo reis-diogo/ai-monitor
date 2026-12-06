@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Icon } from "@/components/monitor/Icon";
 import type { ProjectSource } from "@/lib/productivity-store";
+import { History, LoaderCircle, Plus, SquarePen, Trash2 } from "lucide-react";
 
 export function SourcesManager() {
   const [sources, setSources] = useState<(ProjectSource & { url?: string | null })[] | null>(null);
@@ -120,7 +120,7 @@ export function SourcesManager() {
           disabled={saving || !list.trim()}
           className="flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
         >
-          <Icon name={saving ? "progress_activity" : "add"} size={16} className={saving ? "animate-spin" : undefined} />
+          {saving ? <LoaderCircle size={16} className="animate-spin" /> : <Plus size={16} />}
           Adicionar
         </button>
       </div>
@@ -131,11 +131,7 @@ export function SourcesManager() {
           disabled={importing || !sources?.length}
           className="flex h-9 items-center gap-1.5 rounded-lg border border-line-input px-3 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-foreground disabled:opacity-50"
         >
-          <Icon
-            name={importing ? "progress_activity" : "history"}
-            size={14}
-            className={importing ? "animate-spin" : undefined}
-          />
+          {importing ? <LoaderCircle size={14} className="animate-spin" /> : <History size={14} />}
           {importing ? "Importando…" : "Importar histórico (90 dias)"}
         </button>
         <span className="text-xs text-muted-foreground">
@@ -197,7 +193,7 @@ export function SourcesManager() {
                 title="Dar apelido"
                 className="text-muted-foreground transition-colors hover:text-foreground"
               >
-                <Icon name="edit_note" size={16} />
+                <SquarePen size={16} />
               </button>
             )}
             <span
@@ -213,7 +209,7 @@ export function SourcesManager() {
               aria-label="Remover"
               className="text-muted-foreground transition-colors hover:text-foreground"
             >
-              <Icon name="delete" size={16} />
+              <Trash2 size={16} />
             </button>
           </div>
         ))}

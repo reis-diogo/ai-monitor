@@ -5,9 +5,9 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import { useMonitor } from "@/components/Dashboard";
-import { Icon } from "@/components/monitor/Icon";
 import { Toaster } from "@/components/ui/sonner";
 import { buildCards } from "@/lib/monitor/model";
+import { Settings, Sparkles } from "lucide-react";
 
 const LABEL =
   "overflow-hidden whitespace-nowrap opacity-0 transition-opacity duration-150 group-hover/side:opacity-100 group-focus-within/side:opacity-100";
@@ -94,7 +94,7 @@ function Sidebar() {
           href="/?aba=config"
           className={itemClass(onHome && tab === "config")}
         >
-          <Icon name="settings" size={18} />
+          <Settings size={18} />
           <span className={LABEL}>Configurações</span>
         </Link>
       </div>
@@ -111,8 +111,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             href="/"
             className="flex h-9 items-center gap-3 px-1 text-[15px] font-bold"
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Icon name="auto_awesome" size={16} />
+            <span className="flex size-8 shrink-0 items-center justify-center text-primary">
+              <Sparkles size={24} />
             </span>
             <span className={`uppercase ${LABEL}`}>AI-MONITOR</span>
           </Link>

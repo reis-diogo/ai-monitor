@@ -2,7 +2,6 @@
 
 import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "@/components/monitor/Icon";
 import {
   Select,
   SelectContent,
@@ -16,6 +15,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { Check, Code, ExternalLink, LoaderCircle, Plus } from "lucide-react";
 
 type Option = { id: string; name: string };
 type ListOption = { listId: string; label: string };
@@ -188,7 +188,7 @@ export function NewCardForm({
                 onClick={copyPrompt}
                 className="flex h-11 items-center justify-center gap-2 rounded-[10px] bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
               >
-                <Icon name={copied ? "check" : "code"} size={16} />
+                {copied ? <Check size={16} /> : <Code size={16} />}
                 {copied ? "Prompt copiado" : "Copiar prompt do arquiteto"}
               </button>
             ) : (
@@ -210,7 +210,7 @@ export function NewCardForm({
                 rel="noreferrer"
                 className="flex h-10 flex-1 items-center justify-center gap-2 rounded-[10px] bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
               >
-                <Icon name="open_in_new" size={16} />
+                <ExternalLink size={16} />
                 Abrir no ClickUp
               </a>
               <button
@@ -335,7 +335,7 @@ export function NewCardForm({
               disabled={!ready}
               className="flex h-11 items-center justify-center gap-2 rounded-[10px] bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Icon name={sending ? "progress_activity" : "add"} size={18} />
+              {sending ? <LoaderCircle size={18} /> : <Plus size={18} />}
               {sending ? "Criando…" : "Criar card"}
             </button>
             <span className="text-[11px] text-faint">

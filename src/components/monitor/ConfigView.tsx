@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { useMonitor } from "@/components/Dashboard";
-import { Icon } from "@/components/monitor/Icon";
+import { Folder, Minus, Network, Plus, RefreshCw, RotateCcw, SlidersHorizontal, SquarePen, Users, X } from "lucide-react";
 import { ProfessionalsManager } from "@/components/ProfessionalsManager";
 import { SourcesManager } from "@/components/monitor/SourcesManager";
 import { ProjectsManager } from "@/components/ProjectsManager";
@@ -14,23 +14,23 @@ import { useStatusLimits } from "@/lib/monitor/limits-store";
 import { DEFAULT_LIMIT_HOURS, FALLBACK_LIMIT_HOURS, formatLimit, limitFor } from "@/lib/monitor/model";
 
 const TABS = [
-  { key: "equipe", label: "Equipe", icon: "groups", subtitle: "Quem faz parte da equipe e em qual papel." },
+  { key: "equipe", label: "Equipe", icon: Users, subtitle: "Quem faz parte da equipe e em qual papel." },
   {
     key: "status",
     label: "Status",
-    icon: "tune",
+    icon: SlidersHorizontal,
     subtitle: "Em quanto tempo um card parado em cada status vira alerta.",
   },
   {
     key: "integracoes",
     label: "Integrações",
-    icon: "hub",
+    icon: Network,
     subtitle: "Conexão com o ClickUp e provedor de IA das análises.",
   },
   {
     key: "projetos",
     label: "Projetos",
-    icon: "folder",
+    icon: Folder,
     subtitle: "Projetos, links do ClickUp e repositórios do GitHub.",
   },
 ] as const;
@@ -59,7 +59,7 @@ function StatusLimitsTable() {
     <div className="flex max-w-[860px] flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-line-card bg-surface-raised px-4 py-3">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Icon name="sync" size={18} className="text-ok" />
+          <RefreshCw size={18} className="text-ok" />
           Status importados do ClickUp
           {m.lastSync
             ? ` · última sincronização ${m.lastSync.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`
@@ -71,7 +71,7 @@ function StatusLimitsTable() {
             onClick={reset}
             className="flex h-8 items-center gap-1.5 rounded-lg border border-line-input px-3.5 text-xs font-semibold transition-colors hover:border-primary"
           >
-            <Icon name="restart_alt" size={16} />
+            <RotateCcw size={16} />
             Restaurar padrões
           </button>
           <button
@@ -80,7 +80,7 @@ function StatusLimitsTable() {
             disabled={m.syncingStatuses}
             className="flex h-8 items-center gap-1.5 rounded-lg border border-line-input px-3.5 text-xs font-semibold transition-colors hover:border-primary disabled:opacity-60"
           >
-            <Icon name="refresh" size={16} />
+            <RefreshCw size={16} />
             {m.syncingStatuses ? "Sincronizando…" : "Sincronizar"}
           </button>
         </div>
@@ -122,7 +122,7 @@ function StatusLimitsTable() {
                   }
                   className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 >
-                  <Icon name="remove" size={16} />
+                  <Minus size={16} />
                 </button>
                 <span className="min-w-12 text-center tabular-nums">{formatLimit(limit.hours)}</span>
                 <button
@@ -133,7 +133,7 @@ function StatusLimitsTable() {
                   }
                   className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 >
-                  <Icon name="add" size={16} />
+                  <Plus size={16} />
                 </button>
               </span>
               <button
@@ -195,7 +195,7 @@ function IntegrationsTab() {
           disabled={m.syncingStatuses}
           className="flex h-[38px] items-center gap-1.5 rounded-lg border border-line-input px-4 text-xs font-semibold transition-colors hover:border-primary disabled:opacity-60"
         >
-          <Icon name="refresh" size={18} />
+          <RefreshCw size={18} />
           {m.syncingStatuses ? "Sincronizando…" : "Sincronizar agora"}
         </button>
         {m.canEditPrompts && (
@@ -204,7 +204,7 @@ function IntegrationsTab() {
             onClick={() => m.setPromptEditorOpen(true)}
             className="flex h-[38px] items-center gap-1.5 rounded-lg border border-line-input px-4 text-xs font-semibold transition-colors hover:border-primary"
           >
-            <Icon name="edit_note" size={18} />
+            <SquarePen size={18} />
             Editar prompts
           </button>
         )}
@@ -239,7 +239,7 @@ export function ConfigView({ onClose }: { onClose?: () => void }) {
             title="Fechar (Esc)"
             className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-line-input text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
           >
-            <Icon name="close" size={16} />
+            <X size={16} />
           </button>
         )}
       </header>
@@ -265,7 +265,7 @@ export function ConfigView({ onClose }: { onClose?: () => void }) {
                   transition={{ type: "spring", stiffness: 500, damping: 36 }}
                 />
               )}
-              <Icon name={tab.icon} size={16} className="relative" />
+              <tab.icon size={16} className="relative" />
               <span className="relative">{tab.label}</span>
             </button>
           );
