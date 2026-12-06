@@ -469,7 +469,7 @@ export function CardDetailModal({
               </button>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5 uppercase">
                 <span
                   className="size-2.5 rounded-full"
                   style={{

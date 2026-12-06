@@ -124,7 +124,7 @@ export function CardsTable({
               type="button"
               aria-pressed={status === name}
               onClick={() => setStatus(status === name ? null : name)}
-              className={`h-7 rounded-full border px-3 text-xs font-medium transition-colors ${
+              className={`h-7 rounded-full border px-3 text-xs font-medium uppercase transition-colors ${
                 status === name
                   ? "border-border bg-muted text-foreground"
                   : "border-dashed border-border text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -204,7 +204,7 @@ export function CardsTable({
                 </TableCell>
                 <TableCell>
                   <span
-                    className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
+                    className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium uppercase"
                     style={
                       card.color
                         ? { background: `${card.color}22`, color: card.color }
