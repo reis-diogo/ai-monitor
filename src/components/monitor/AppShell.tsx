@@ -13,11 +13,23 @@ const LABEL =
   "overflow-hidden whitespace-nowrap opacity-0 transition-opacity duration-150 group-hover/side:opacity-100 group-focus-within/side:opacity-100";
 
 function itemClass(active: boolean) {
-  return `flex h-9 items-center gap-3 rounded-lg px-2.5 text-sm font-medium transition-colors ${
+  return `flex h-9 items-center gap-3 rounded-lg px-[7px] text-sm font-medium transition-colors ${
     active
       ? "bg-muted text-foreground"
       : "text-muted-foreground hover:bg-muted hover:text-foreground"
   }`;
+}
+
+function Avatar({ name, all }: { name: string; all?: boolean }) {
+  return (
+    <span
+      className={`flex size-7 shrink-0 items-center justify-center rounded-md text-[10px] font-bold uppercase ${
+        all ? "bg-foreground text-background" : "bg-primary/15 text-primary"
+      }`}
+    >
+      {name.slice(0, 2)}
+    </span>
+  );
 }
 
 function Sidebar() {
@@ -51,10 +63,8 @@ function Sidebar() {
           href="/"
           className={itemClass(onHome && tab === "cards" && !project)}
         >
-          <span className="flex size-[18px] shrink-0 items-center justify-center">
-            <span className="size-2 rounded-full bg-foreground" />
-          </span>
-          <span className={`flex-1 truncate ${LABEL}`}>Todos</span>
+          <Avatar name="Todos" all />
+          <span className={`flex-1 truncate uppercase ${LABEL}`}>Todos</span>
           <span className={`text-xs text-muted-foreground ${LABEL}`}>
             {loading ? "—" : total}
           </span>
@@ -65,10 +75,8 @@ function Sidebar() {
             href={`/?projeto=${encodeURIComponent(name)}`}
             className={itemClass(onHome && tab === "cards" && project === name)}
           >
-            <span className="flex size-[18px] shrink-0 items-center justify-center">
-              <span className="size-2 rounded-full bg-primary" />
-            </span>
-            <span className={`flex-1 truncate ${LABEL}`}>{name}</span>
+            <Avatar name={name} />
+            <span className={`flex-1 truncate uppercase ${LABEL}`}>{name}</span>
             <span className={`text-xs text-muted-foreground ${LABEL}`}>
               {loading ? "—" : (counts.get(name) ?? 0)}
             </span>
