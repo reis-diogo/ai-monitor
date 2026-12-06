@@ -3,6 +3,13 @@
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Table,
   TableBody,
   TableCell,
@@ -104,19 +111,28 @@ export function CardsTable({
           aria-label="Buscar cards"
           className="h-9 max-w-[340px] min-w-[200px] flex-1"
         />
-        <select
-          value={who}
-          onChange={(event) => setWho(event.target.value)}
-          aria-label="Responsável"
-          className="h-9 cursor-pointer rounded-lg border border-input bg-transparent px-2.5 text-sm font-medium outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+        <Select
+          value={who || "todos"}
+          onValueChange={(value) =>
+            setWho(!value || value === "todos" ? "" : value)
+          }
         >
-          <option value="">Todos os responsáveis</option>
-          {names.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger className="h-9 w-[220px]" aria-label="Responsável">
+            <SelectValue>
+              {(value: string) =>
+                value === "todos" ? "Todos os responsáveis" : value
+              }
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="todos">Todos os responsáveis</SelectItem>
+            {names.map((name) => (
+              <SelectItem key={name} value={name}>
+                {name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <div className="flex flex-wrap gap-1.5">
           {statuses.map(([name, count]) => (
             <button

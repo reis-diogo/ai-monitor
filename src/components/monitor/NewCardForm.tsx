@@ -4,6 +4,13 @@ import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/monitor/Icon";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Sheet,
   SheetContent,
   SheetHeader,
@@ -219,40 +226,59 @@ export function NewCardForm({
           <form onSubmit={submit} className="flex flex-col gap-3.5">
             <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
               Link monitorado
-              <select
-                value={listId}
-                onChange={(event) => {
+              <Select
+                value={listId || null}
+                onValueChange={(value) => {
+                  if (!value) return;
                   setOptions(null);
                   setInitialStatus(null);
-                  setListId(event.target.value);
+                  setListId(value);
                 }}
-                className={`${FIELD} h-10`}
               >
-                {lists.length === 0 && (
-                  <option value="">Nenhum link monitorado</option>
-                )}
-                {lists.map((item) => (
-                  <option key={item.listId} value={item.listId}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger className="h-10 w-full">
+                  <SelectValue>
+                    {(value: string | null) =>
+                      value
+                        ? (lists.find((item) => item.listId === value)?.label ??
+                          value)
+                        : "Nenhum link monitorado"
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {lists.map((item) => (
+                    <SelectItem key={item.listId} value={item.listId}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </label>
             {options && (
               <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
                 Projeto
-                <select
-                  value={projectId}
-                  onChange={(event) => setProjectId(event.target.value)}
-                  className={`${FIELD} h-10`}
+                <Select
+                  value={projectId || null}
+                  onValueChange={(value) => setProjectId(value ?? "")}
                 >
-                  <option value="">Escolha o projeto</option>
-                  {options.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.name}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue>
+                      {(value: string | null) =>
+                        value
+                          ? (options.find((option) => option.id === value)
+                              ?.name ?? value)
+                          : "Escolha o projeto"
+                      }
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {options.map((option) => (
+                      <SelectItem key={option.id} value={option.id}>
+                        {option.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </label>
             )}
             <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
