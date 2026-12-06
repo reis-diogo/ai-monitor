@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import {
+  AtividadeChart,
+  personColor,
+} from "@/components/monitor/AtividadeChart";
 import type { ActivityKind, PersonSummary } from "@/lib/productivity-store";
 
 type Entry = {
@@ -90,10 +94,12 @@ export function AtividadeFeed({
   const [people, setPeople] = useState<PersonSummary[] | null>(null);
   const [allowed, setAllowed] = useState(true);
   const [who, setWho] = useState<string | null>(null);
+  const [days, setDays] = useState("14");
+  const [now] = useState(() => Date.now());
 
   useEffect(() => {
     let cancelled = false;
-    const query = new URLSearchParams({ days: "14" });
+    const query = new URLSearchParams({ days: "30" });
     if (project) query.set("project", project);
     fetch(`/api/produtividade?${query}`)
       .then(async (res) => {
@@ -114,12 +120,14 @@ export function AtividadeFeed({
 
   const entries = useMemo(() => {
     const all: Entry[] = [];
+    const since = now - Number(days) * 86400000;
     for (const person of people ?? []) {
       for (const item of person.timeline)
-        all.push({ ...item, who: person.name });
+        if (new Date(item.at).getTime() >= since)
+          all.push({ ...item, who: person.name });
     }
     return all.sort((a, b) => b.at.localeCompare(a.at));
-  }, [people]);
+  }, [people, days, now]);
 
   const names = useMemo(
     () => (people ?? []).map((person) => person.name),
@@ -144,55 +152,68 @@ export function AtividadeFeed({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
-        <b className="text-sm">Atividade</b>
-        <div className="ml-auto flex flex-wrap gap-1.5">
-          {[null, ...names].map((name) => (
-            <button
-              key={name ?? "todos"}
-              type="button"
-              onClick={() => setWho(name)}
-              className={`h-7 rounded-full border px-3 text-xs font-medium transition-colors ${
-                who === name
-                  ? "border-border bg-muted text-foreground"
-                  : "border-dashed border-border text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
-            >
-              {name ?? "Todos"}
-            </button>
+    <div className="flex flex-col gap-4">
+      <AtividadeChart
+        people={people ?? []}
+        days={days}
+        onDaysChange={setDays}
+      />
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
+          <b className="text-sm">Atividade</b>
+          <div className="ml-auto flex flex-wrap gap-1.5">
+            {[null, ...names].map((name) => (
+              <button
+                key={name ?? "todos"}
+                type="button"
+                onClick={() => setWho(name)}
+                className={`h-7 rounded-full border px-3 text-xs font-medium transition-colors ${
+                  who === name
+                    ? "border-border bg-muted text-foreground"
+                    : "border-dashed border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                {name && (
+                  <span
+                    className="mr-1.5 inline-block size-2 rounded-full align-middle"
+                    style={{ background: personColor(names.indexOf(name)) }}
+                  />
+                )}
+                {name ?? "Todos"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="px-5 pb-4">
+          {people === null && (
+            <p className="py-10 text-center text-sm text-muted-foreground">
+              Carregando…
+            </p>
+          )}
+          {people !== null && !groups.length && (
+            <p className="py-10 text-center text-sm text-muted-foreground">
+              Sem atividade no período.
+            </p>
+          )}
+          {groups.map((group) => (
+            <section key={group.day}>
+              <h3 className="m-0 pb-1.5 pt-4 text-xs font-semibold text-muted-foreground">
+                {group.day}
+              </h3>
+              {group.items.map((entry, index) => (
+                <div
+                  key={`${entry.at}-${entry.card}-${index}`}
+                  className="relative flex flex-wrap items-center gap-2 border-l border-border py-2 pl-[18px] text-sm text-muted-foreground before:absolute before:-left-[4px] before:top-1/2 before:size-[7px] before:-translate-y-1/2 before:rounded-full before:bg-border"
+                >
+                  <b className="font-semibold">{entry.who}</b>
+                  <Sentence entry={entry} />
+                  <span className="ml-auto text-[13px]">{hour(entry.at)}</span>
+                </div>
+              ))}
+            </section>
           ))}
         </div>
-      </div>
-
-      <div className="px-5 pb-4">
-        {people === null && (
-          <p className="py-10 text-center text-sm text-muted-foreground">
-            Carregando…
-          </p>
-        )}
-        {people !== null && !groups.length && (
-          <p className="py-10 text-center text-sm text-muted-foreground">
-            Sem atividade no período.
-          </p>
-        )}
-        {groups.map((group) => (
-          <section key={group.day}>
-            <h3 className="m-0 pb-1.5 pt-4 text-xs font-semibold text-muted-foreground">
-              {group.day}
-            </h3>
-            {group.items.map((entry, index) => (
-              <div
-                key={`${entry.at}-${entry.card}-${index}`}
-                className="relative flex flex-wrap items-center gap-2 border-l border-border py-2 pl-[18px] text-sm text-muted-foreground before:absolute before:-left-[4px] before:top-1/2 before:size-[7px] before:-translate-y-1/2 before:rounded-full before:bg-border"
-              >
-                <b className="font-semibold">{entry.who}</b>
-                <Sentence entry={entry} />
-                <span className="ml-auto text-[13px]">{hour(entry.at)}</span>
-              </div>
-            ))}
-          </section>
-        ))}
       </div>
     </div>
   );
