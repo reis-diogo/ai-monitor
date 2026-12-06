@@ -6,11 +6,17 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import { useMonitor } from "@/components/Dashboard";
 import { Icon } from "@/components/monitor/Icon";
+import { Toaster } from "@/components/ui/sonner";
 import { buildCards } from "@/lib/monitor/model";
 
+const LABEL =
+  "overflow-hidden whitespace-nowrap opacity-0 transition-opacity duration-150 group-hover/side:opacity-100 group-focus-within/side:opacity-100";
+
 function itemClass(active: boolean) {
-  return `flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors ${
-    active ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+  return `flex h-9 items-center gap-3 rounded-lg px-2.5 text-sm font-medium transition-colors ${
+    active
+      ? "bg-muted text-foreground"
+      : "text-muted-foreground hover:bg-muted hover:text-foreground"
   }`;
 }
 
@@ -36,13 +42,22 @@ function Sidebar() {
   return (
     <>
       <div className="flex flex-col gap-1">
-        <span className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <span
+          className={`px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground ${LABEL}`}
+        >
           Projetos
         </span>
-        <Link href="/" className={itemClass(onHome && tab === "cards" && !project)}>
-          <span className="size-2 shrink-0 rounded-full bg-foreground" />
-          <span className="truncate">Todos</span>
-          <span className="ml-auto text-xs text-muted-foreground">{loading ? "—" : total}</span>
+        <Link
+          href="/"
+          className={itemClass(onHome && tab === "cards" && !project)}
+        >
+          <span className="flex size-[18px] shrink-0 items-center justify-center">
+            <span className="size-2 rounded-full bg-foreground" />
+          </span>
+          <span className={`flex-1 truncate ${LABEL}`}>Todos</span>
+          <span className={`text-xs text-muted-foreground ${LABEL}`}>
+            {loading ? "—" : total}
+          </span>
         </Link>
         {projectNames.map((name) => (
           <Link
@@ -50,28 +65,36 @@ function Sidebar() {
             href={`/?projeto=${encodeURIComponent(name)}`}
             className={itemClass(onHome && tab === "cards" && project === name)}
           >
-            <span className="size-2 shrink-0 rounded-full bg-primary" />
-            <span className="truncate">{name}</span>
-            <span className="ml-auto text-xs text-muted-foreground">{loading ? "—" : (counts.get(name) ?? 0)}</span>
+            <span className="flex size-[18px] shrink-0 items-center justify-center">
+              <span className="size-2 rounded-full bg-primary" />
+            </span>
+            <span className={`flex-1 truncate ${LABEL}`}>{name}</span>
+            <span className={`text-xs text-muted-foreground ${LABEL}`}>
+              {loading ? "—" : (counts.get(name) ?? 0)}
+            </span>
           </Link>
         ))}
       </div>
 
       <div className="flex flex-col gap-1">
-        <span className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <span
+          className={`px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground ${LABEL}`}
+        >
           Geral
         </span>
-        <Link href="/?aba=produtividade" className={itemClass(onHome && tab === "produtividade")}>
+        <Link
+          href="/?aba=produtividade"
+          className={itemClass(onHome && tab === "produtividade")}
+        >
           <Icon name="monitoring" size={18} />
-          Produtividade
+          <span className={LABEL}>Produtividade</span>
         </Link>
-        <Link href="/?aba=config" className={itemClass(onHome && tab === "config")}>
+        <Link
+          href="/?aba=config"
+          className={itemClass(onHome && tab === "config")}
+        >
           <Icon name="settings" size={18} />
-          Configurações
-        </Link>
-        <Link href="/mapa" className={itemClass(pathname.startsWith("/mapa"))}>
-          <Icon name="map" size={18} />
-          Mapa
+          <span className={LABEL}>Configurações</span>
         </Link>
       </div>
     </>
@@ -81,35 +104,46 @@ function Sidebar() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      <aside className="sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col gap-6 border-r border-border bg-card px-3 py-4 md:flex">
-        <Link href="/" className="flex items-center gap-2.5 px-2 text-[15px] font-bold">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Icon name="monitoring" size={16} />
-          </span>
-          getnow
-        </Link>
-        <Suspense>
-          <Sidebar />
-        </Suspense>
-        <div className="mt-auto flex items-center gap-2.5 rounded-lg border border-border p-2">
-          <UserButton appearance={{ elements: { avatarBox: { width: 28, height: 28 } } }} />
-          <span className="text-sm text-muted-foreground">Conta</span>
-        </div>
-      </aside>
+      <div className="relative hidden w-14 shrink-0 md:block">
+        <aside className="group/side fixed inset-y-0 left-0 z-40 flex w-14 flex-col gap-6 overflow-hidden border-r border-border bg-card px-2 py-4 transition-[width,box-shadow] duration-200 hover:w-[232px] hover:shadow-[0_12px_32px_var(--shadow-pop)] focus-within:w-[232px] focus-within:shadow-[0_12px_32px_var(--shadow-pop)]">
+          <Link
+            href="/"
+            className="flex h-9 items-center gap-3 px-1 text-[15px] font-bold"
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <Icon name="monitoring" size={16} />
+            </span>
+            <span className={LABEL}>getnow</span>
+          </Link>
+          <Suspense>
+            <Sidebar />
+          </Suspense>
+          <div className="mt-auto flex h-10 items-center gap-3 px-1">
+            <span className="flex size-8 shrink-0 items-center justify-center">
+              <UserButton
+                appearance={{
+                  elements: { avatarBox: { width: 28, height: 28 } },
+                }}
+              />
+            </span>
+            <span className={`text-sm text-muted-foreground ${LABEL}`}>
+              Conta
+            </span>
+          </div>
+        </aside>
+      </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <nav className="flex items-center gap-1 border-b border-border bg-card px-3 py-2 md:hidden">
           <Link href="/" className="rounded-lg px-2 py-1 text-sm font-semibold">
             Painel
           </Link>
-          <Link href="/mapa" className="rounded-lg px-2 py-1 text-sm text-muted-foreground">
-            Mapa
-          </Link>
           <div className="ml-auto">
             <UserButton />
           </div>
         </nav>
         <div className="flex min-w-0 flex-1">{children}</div>
+        <Toaster position="bottom-right" />
       </div>
     </div>
   );

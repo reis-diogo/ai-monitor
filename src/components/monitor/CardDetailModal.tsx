@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { toast } from "sonner";
 import { Icon } from "@/components/monitor/Icon";
 import { ARCHITECT_QUEUE_STATUS } from "@/lib/architect-apply";
 import {
@@ -236,6 +237,7 @@ export function CardDetailModal({
       if (!res.ok)
         throw new Error(data.error ?? "Erro ao registrar a decisão.");
       onDecided(card.id, data.status);
+      toast.success(`Card movido para ${data.status}`);
       if (choice === "reject") {
         onClose();
       } else {
@@ -244,9 +246,10 @@ export function CardDetailModal({
         setReason("");
       }
     } catch (error) {
-      setDecisionError(
-        error instanceof Error ? error.message : "Erro ao registrar a decisão.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Erro ao registrar a decisão.";
+      setDecisionError(message);
+      toast.error(message);
     }
     setDecisionState("idle");
   }
@@ -331,11 +334,13 @@ export function CardDetailModal({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Erro ao registrar o QA.");
       onDecided(card.id, data.status);
+      toast.success(`Card movido para ${data.status}`);
       onClose();
     } catch (error) {
-      setQaError(
-        error instanceof Error ? error.message : "Erro ao registrar o QA.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Erro ao registrar o QA.";
+      setQaError(message);
+      toast.error(message);
     }
     setQaResultState("idle");
   }
@@ -350,9 +355,11 @@ export function CardDetailModal({
       );
       if (!res.ok) throw new Error("erro");
       onDeleted(card.id);
+      toast.success("Card apagado no ClickUp");
       onClose();
     } catch {
       setDeleteStep("error");
+      toast.error("Não foi possível apagar o card (só o admin apaga).");
     }
   }
 
@@ -368,10 +375,12 @@ export function CardDetailModal({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Erro ao avançar o card.");
       onDecided(card.id, data.status);
+      toast.success(`Card movido para ${data.status}`);
       setDecided(data.status);
       setQaState("idle");
     } catch {
       setQaState("error");
+      toast.error("Não foi possível avançar o card.");
     }
   }
 
