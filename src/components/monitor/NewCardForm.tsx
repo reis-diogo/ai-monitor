@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Icon } from "@/components/monitor/Icon";
@@ -95,7 +96,9 @@ export function NewCardForm({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Não foi possível criar o card.");
+        const message = data.error ?? "Não foi possível criar o card.";
+        setError(message);
+        toast.error(message);
         return;
       }
       setCreated(data.task);
@@ -103,8 +106,10 @@ export function NewCardForm({
       setPromptError(data.promptError ?? null);
       setCopied(false);
       onCreated();
+      toast.success("Card criado no ClickUp");
     } catch {
       setError("Não foi possível criar o card.");
+      toast.error("Não foi possível criar o card.");
     } finally {
       setSending(false);
     }
