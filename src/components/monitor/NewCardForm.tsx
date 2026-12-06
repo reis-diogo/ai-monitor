@@ -157,8 +157,8 @@ export function NewCardForm({
   return (
     <Sheet open={open} onOpenChange={(next) => !next && !sending && onClose()}>
       <SheetContent
-        side="left"
-        className="w-full gap-4 overflow-y-auto bg-card p-6 data-[side=left]:sm:max-w-[440px]"
+        side="right"
+        className="w-full gap-4 overflow-y-auto bg-card p-6 data-[side=right]:sm:max-w-[440px]"
       >
         <SheetHeader className="p-0">
           <SheetTitle>Novo card</SheetTitle>
