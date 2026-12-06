@@ -95,10 +95,6 @@ function Sidebar() {
           <Icon name="settings" size={18} />
           <span className={LABEL}>Configurações</span>
         </Link>
-        <Link href="/mapa" className={itemClass(pathname.startsWith("/mapa"))}>
-          <Icon name="map" size={18} />
-          <span className={LABEL}>Mapa</span>
-        </Link>
       </div>
     </>
   );
@@ -140,12 +136,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <nav className="flex items-center gap-1 border-b border-border bg-card px-3 py-2 md:hidden">
           <Link href="/" className="rounded-lg px-2 py-1 text-sm font-semibold">
             Painel
-          </Link>
-          <Link
-            href="/mapa"
-            className="rounded-lg px-2 py-1 text-sm text-muted-foreground"
-          >
-            Mapa
           </Link>
           <div className="ml-auto">
             <UserButton />
